@@ -1,6 +1,9 @@
 name = "druid-relay"
 main = "cloudflare/worker.js"
 compatibility_date = "2025-04-01"
+# public address https://druid-relay.<account>.workers.dev (the apps connect to wss://.../relay)
+workers_dev = true
+preview_urls = false
 
 [[durable_objects.bindings]]
 name = "RELAY"
