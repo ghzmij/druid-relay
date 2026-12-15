@@ -4,20 +4,25 @@ import os
 import time
 from aiohttp import web, WSMsgType
 
-APP_VERSION = "DRUID Relay Stage 1"
+APP_VERSION = "DRUID Relay 2"
 rooms = {}
+HEARTBEAT_S = 60
+RECEIVE_TIMEOUT_S = 300
 lock = asyncio.Lock()
 
 async def health(request):
-    return web.json_response({"service":"DRUID Relay","stage":1,"status":"OK",
-                              "version":APP_VERSION,"connected_rooms":len(rooms),
-                              "time":int(time.time())})
+    # no room count: an outsider must not learn how many links are live
+    return web.json_response({"service":"DRUID Relay","status":"OK",
+                              "version":APP_VERSION,"time":int(time.time())})
 
 async def index(request):
-    return web.Response(text="DRUID Relay Stage 1 - ONLINE\n")
+    return web.Response(text="DRUID Relay - ONLINE\n")
 
 async def websocket_handler(request):
-    ws = web.WebSocketResponse(heartbeat=25, receive_timeout=90,
+    # A phone in the background or on a weak mobile link may answer a ping late. aiohttp closes the socket when
+    # the pong is not back within heartbeat/2, so ping every 60 s and wait up to 30 s; any frame (pongs too)
+    # resets the 5-minute receive limit.
+    ws = web.WebSocketResponse(heartbeat=HEARTBEAT_S, receive_timeout=RECEIVE_TIMEOUT_S,
                                max_msg_size=1024*1024)
     await ws.prepare(request)
     room = role = None
