@@ -6,3 +6,9 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: python server.py
     healthCheckPath: /health
+    # redeploy (and drop every connected phone) only when the Render relay itself changes, not for cloudflare/
+    buildFilter:
+      paths:
+        - server.py
+        - requirements.txt
+        - .python-version
