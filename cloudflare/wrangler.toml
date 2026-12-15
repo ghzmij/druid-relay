@@ -1,0 +1,12 @@
+name = "druid-relay"
+main = "worker.js"
+compatibility_date = "2025-04-01"
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "Relay"
+
+# SQLite-backed Durable Objects are the kind the Workers Free plan allows
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Relay"]
